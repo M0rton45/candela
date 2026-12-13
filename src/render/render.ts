@@ -23,6 +23,7 @@ export function setupCanvas(canvas: HTMLCanvasElement, state: GameState): Canvas
 
 // Paints the whole frame from scratch, based only on the state.
 export function render(ctx: CanvasRenderingContext2D, state: GameState): void {
+    ctx.font = `${CELL * 0.8}px ${FONTS.grid}`
     ctx.fillStyle = COLORS.background
     ctx.fillRect(0, 0, state.map.cols * CELL, state.map.rows * CELL)
 
@@ -33,7 +34,14 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState): void {
         }
     }
 
+    drawGlyph(ctx, '>', state.map.end.x, state.map.end.y, COLORS.exit)
     drawGlyph(ctx, '@', state.player.x, state.player.y, COLORS.player)
+
+    if (state.won) {
+        ctx.font = `bold ${CELL * 1.2}px ${FONTS.grid}`
+        ctx.fillStyle = COLORS.exit
+        ctx.fillText('YOU WIN!', (state.map.cols * CELL) / 2, (state.map.rows * CELL) / 2)
+    }
 }
 
 function drawGlyph(ctx: CanvasRenderingContext2D, char: string, x: number, y: number, color: string): void {

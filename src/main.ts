@@ -19,6 +19,8 @@ render(ctx, state)
 window.addEventListener('keydown', (event) => {
     let acted = false
 
+    if (state.won) return
+
     switch (event.code) {
         case 'ArrowUp':
         case 'KeyW':

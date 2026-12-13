@@ -1,18 +1,19 @@
 # Candela
 
-> **Status: paused**. I may come back to it, or I may not.
+> **Status: early prototype.**
 
 A turn-based game in the browser, drawn as a grid of letters on a canvas. *Candela* is Latin for a candle.
 
 **Play the current build:** [oblivi0n-arch.github.io/candela](https://oblivi0n-arch.github.io/candela/)
 
-## Where it stopped (v0.1.0)
+## Current build
 
-- One level, loaded from a plain text file (`#` is a wall, `.` is floor, `@` is where you start).
+- One level, loaded from a plain text file (`#` is a wall, `.` is floor, `@` is where you start, `>` is the exit).
 - Move with the arrow keys or WASD; `Space` waits a turn.
 - Walls block movement; every move or wait counts as a turn.
+- Reaching the exit ends the game and shows a victory message.
 
-That's all for now. It's a foundation, not a game yet.
+It's still a foundation: there are no enemies, items or further levels yet.
 
 ## How it was made
 

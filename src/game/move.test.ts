@@ -6,7 +6,7 @@ import { parseMap } from './map'
 const ROOM = `
 #######
 #.....#
-#..@..#
+#..@.>#
 #.....#
 #######
 `
@@ -36,5 +36,27 @@ describe('tryMove', () => {
         // Then: player stays where it was
         expect(moved).toBe(false)
         expect(state.player).toEqual({ x: 1, y: 2 })
+    })
+
+    it('wins when the player moves onto the exit', () => {
+        const state = createInitialState(parseMap(ROOM))
+        state.player = { x: 4, y: 2 }
+
+        const moved = tryMove(state, 1, 0)
+
+        expect(moved).toBe(true)
+        expect(state.player).toEqual({ x: 5, y: 2 })
+        expect(state.won).toBe(true)
+    })
+
+    it('does not allow movement after winning', () => {
+        const state = createInitialState(parseMap(ROOM))
+        state.player = { x: 4, y: 2 }
+        tryMove(state, 1, 0)
+
+        const moved = tryMove(state, -1, 0)
+
+        expect(moved).toBe(false)
+        expect(state.player).toEqual({ x: 5, y: 2 })
     })
 })

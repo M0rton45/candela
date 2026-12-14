@@ -5,6 +5,7 @@ export type GameState = {
     map: GameMap
     player: Position
     turn: number
+    won: boolean
 }
 
 export function createInitialState(map: GameMap): GameState {
@@ -12,5 +13,6 @@ export function createInitialState(map: GameMap): GameState {
         map,
         player: { ...map.start }, // a copy, so moving the player never touches the map
         turn: 0,
+        won: false,
     }
 }

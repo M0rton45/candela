@@ -8,13 +8,41 @@ export type GameMap = {
     rows: number
     tiles: Tile[][] // tiles[y][x]: rows first, then columns
     start: Position // where the player begins, marked with @
+    end: Position // where the level ends, marked with >
 }
 
 // Turns a level drawn as text into a grid of tiles.
 export function parseMap(text: string): GameMap {
     const lines = text.trim().split('\n')
     const cols = lines[0].length
+    // console.log(lines)
 
+    // na 32 miejsce w tablicy w kolumnie jest w
+    // jedynie do wylosowania zostaje w którym wierszu w zamieni sie na >
+    
+    let countOfW = 0;
+
+    // iteracja po wierszach i kolumnach do zliczenia ilości 'w' na mapie
+    // +1 pominięcie pierwszego wierszu #
+    // -1 pominięcie ostatniego wierszu #
+    for (let y = 1; y < lines.length - 1; y++) {
+        // console.log('lines[y]', lines[y])
+        for (let x = 0; x < lines[y].length; x++){
+            // console.log('lines[y][x]', lines[y][x])
+            if (lines[y][x] === 'w') countOfW++;
+        };
+    };
+    // console.log('countOfW', countOfW);
+
+    // losowanie wiersza na znak >  
+    // +1 zeby losowac od 1 do 12
+    const endRow = (Math.floor(Math.random() * 12)+1);
+    console.log(endRow);
+    lines[endRow] = lines[endRow].replace('w', '>');
+    
+    // zastąpienie w na > w wylosowanym wierszu
+    // lines[endRow] = lines[endRow].replace('w', '>');
+    
     lines.forEach((line, y) => {
         if (line.length !== cols) {
             throw new Error(`Map line ${y + 1} has ${line.length} chars, expected ${cols}`)
@@ -22,6 +50,7 @@ export function parseMap(text: string): GameMap {
     })
 
     let start: Position | undefined
+    let end: Position | undefined
 
     const tiles = lines.map((line, y) =>
         [...line].map((char, x): Tile => {
@@ -30,13 +59,19 @@ export function parseMap(text: string): GameMap {
                 start = { x, y }
                 return 'floor' // the player stands on floor
             }
-            return char === '#' ? 'wall' : 'floor'
+            if (char === '>') {
+                if (end) throw new Error(`Map has a second end (>) on line ${y + 1}`)
+                end = { x, y }
+                return 'floor'
+            }
+            return char === '#' || char === 'w' ? 'wall' : 'floor'
         }),
     )
 
     if (!start) throw new Error('Map has no start (@)')
+    if (!end) throw new Error('Map has no end (>)')
 
-    return { cols, rows: lines.length, tiles, start }
+    return { cols, rows: lines.length, tiles, start, end }
 }
 
 // Anything outside the map counts as wall.

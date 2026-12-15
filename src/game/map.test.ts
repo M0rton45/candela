@@ -38,6 +38,21 @@ describe('parseMap', () => {
         expect(() => parseMap('#@>>#')).toThrow()
     })
 
+    it('picks the end from the w walls using the given random', () => {
+        const text = '#ww\n#@w\n###'
+
+        expect(parseMap(text, () => 0).end).toEqual({ x: 1, y: 0 })
+        expect(parseMap(text, () => 0.99).end).toEqual({ x: 2, y: 1 })
+    })
+
+    it('turns the chosen w into floor and keeps the others as wall', () => {
+        const map = parseMap('#ww\n#@w\n###', () => 0)
+
+        expect(isWall(map, 1, 0)).toBe(false)
+        expect(isWall(map, 2, 0)).toBe(true)
+        expect(isWall(map, 2, 1)).toBe(true)
+    })
+
     it('rejects a map without a start', () => {
         expect(() => parseMap('###\n#>#\n###')).toThrow()
     })

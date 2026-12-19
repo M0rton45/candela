@@ -21,6 +21,7 @@ export function parseMap(text: string): GameMap {
     // jedynie do wylosowania zostaje w którym wierszu w zamieni sie na >
     
     let countOfW = 0;
+    let countOfS = 0;
 
     // iteracja po wierszach i kolumnach do zliczenia ilości 'w' na mapie
     // +1 pominięcie pierwszego wierszu #
@@ -30,13 +31,15 @@ export function parseMap(text: string): GameMap {
         for (let x = 0; x < lines[y].length; x++){
             // console.log('lines[y][x]', lines[y][x])
             if (lines[y][x] === 'w') countOfW++;
+            if (lines[y][x] === 's') countOfS++;
         };
     };
     // console.log('countOfW', countOfW);
 
     // losowanie wiersza na znak >  
     // +1 zeby losowac od 1 do 12
-    const endRow = (Math.floor(Math.random() * 12)+1);
+    // length-2 ze nie losowac rogów mapy
+    const endRow = (Math.floor(Math.random() * (lines.length-2))+1);
     console.log(endRow);
     lines[endRow] = lines[endRow].replace('w', '>');
     

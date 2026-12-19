@@ -21,7 +21,7 @@ export function parseMap(text: string): GameMap {
     // jedynie do wylosowania zostaje w którym wierszu w zamieni sie na >
     
     let countOfW = 0;
-    let countOfS = 0;
+    const sPosition = [];
 
     // iteracja po wierszach i kolumnach do zliczenia ilości 'w' na mapie
     // +1 pominięcie pierwszego wierszu #
@@ -31,23 +31,33 @@ export function parseMap(text: string): GameMap {
         for (let x = 0; x < lines[y].length; x++){
             // console.log('lines[y][x]', lines[y][x])
             if (lines[y][x] === 'w') countOfW++;
-            if (lines[y][x] === 's') countOfS++;
+            // trzeba pobrać lokalizajce s z tablicy
+            if (lines[y][x] === 's') {
+                sPosition.push({x,y})
+            };
         };
     };
-    // console.log('countOfW', countOfW);
 
     // losowanie wiersza na znak >  
     // +1 zeby losowac od 1 do 12
     // length-2 ze nie losowac rogów mapy
-    console.log(countOfW);
-    // const enemySpawn = (Math.floor(Math.random() * (countOfS)));
+    console.log(sPosition);
     const endRow = (Math.floor(Math.random() * (countOfW))+1);
-    console.log(endRow);
+    const enemyId = (Math.floor(Math.random() * (sPosition.length)));
+
     lines[endRow] = lines[endRow].replace('w', '>');
-    
+
+    // console.log(sPosition[enemyId]);
+    // console.log(lines[sPosition[enemyId].y][sPosition[enemyId].x]);
+    // console.log(lines[sPosition[enemyId].y]);
+
+    const { x, y } = sPosition[enemyId]
+    // bierzemy zakres sprzed x i po x i pustą luke gdzie jest 's' zastępujemy 'K'
+    lines[y] = lines[y].slice(0, x) + 'K' + lines[y].slice(x + 1)
+    console.log(lines[sPosition[enemyId].y]);
+
     // zastąpienie w na > w wylosowanym wierszu
     // lines[endRow] = lines[endRow].replace('w', '>');
-    
     lines.forEach((line, y) => {
         if (line.length !== cols) {
             throw new Error(`Map line ${y + 1} has ${line.length} chars, expected ${cols}`)

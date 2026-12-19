@@ -39,7 +39,9 @@ export function parseMap(text: string): GameMap {
     // losowanie wiersza na znak >  
     // +1 zeby losowac od 1 do 12
     // length-2 ze nie losowac rogów mapy
-    const endRow = (Math.floor(Math.random() * (lines.length-2))+1);
+    console.log(countOfW);
+    // const enemySpawn = (Math.floor(Math.random() * (countOfS)));
+    const endRow = (Math.floor(Math.random() * (countOfW))+1);
     console.log(endRow);
     lines[endRow] = lines[endRow].replace('w', '>');
     

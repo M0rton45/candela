@@ -17,6 +17,7 @@ export const COLORS = {
     floor: `${PALETTE.paper}26`, // paper at ~15%
     player: PALETTE.paper,
     exit: PALETTE.gold,
+    enemy: PALETTE.danger,
 } as const
 
 export const FONTS = {

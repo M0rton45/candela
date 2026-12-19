@@ -9,6 +9,7 @@ export type GameMap = {
     tiles: Tile[][] // tiles[y][x]: rows first, then columns
     start: Position // where the player begins, marked with @
     end: Position // where the level ends, marked with >
+    enemy: Position | undefined // selected enemy spawn, marked with K
 }
 
 // Turns a level drawn as text into a grid of tiles.
@@ -43,7 +44,6 @@ export function parseMap(text: string): GameMap {
     // length-2 ze nie losowac rogów mapy
     console.log(sPosition);
     const endRow = (Math.floor(Math.random() * (countOfW))+1);
-    const enemyId = (Math.floor(Math.random() * (sPosition.length)));
 
     lines[endRow] = lines[endRow].replace('w', '>');
 
@@ -51,10 +51,13 @@ export function parseMap(text: string): GameMap {
     // console.log(lines[sPosition[enemyId].y][sPosition[enemyId].x]);
     // console.log(lines[sPosition[enemyId].y]);
 
-    const { x, y } = sPosition[enemyId]
-    // bierzemy zakres sprzed x i po x i pustą luke gdzie jest 's' zastępujemy 'K'
-    lines[y] = lines[y].slice(0, x) + 'K' + lines[y].slice(x + 1)
-    console.log(lines[sPosition[enemyId].y]);
+    if (sPosition.length > 0) {
+        const enemyId = Math.floor(Math.random() * sPosition.length)
+        const { x, y } = sPosition[enemyId]
+        // bierzemy zakres sprzed x i po x i pustą luke gdzie jest 's' zastępujemy 'K'
+        lines[y] = lines[y].slice(0, x) + 'K' + lines[y].slice(x + 1)
+        console.log(lines[y])
+    }
 
     // zastąpienie w na > w wylosowanym wierszu
     // lines[endRow] = lines[endRow].replace('w', '>');
@@ -66,6 +69,7 @@ export function parseMap(text: string): GameMap {
 
     let start: Position | undefined
     let end: Position | undefined
+    let enemy: Position | undefined
 
     const tiles = lines.map((line, y) =>
         [...line].map((char, x): Tile => {
@@ -79,6 +83,11 @@ export function parseMap(text: string): GameMap {
                 end = { x, y }
                 return 'floor'
             }
+            if (char === 'K') {
+                if (enemy) throw new Error(`Map has a second enemy (K) on line ${y + 1}`)
+                enemy = { x, y }
+                return 'floor'
+            }
             return char === '#' || char === 'w' ? 'wall' : 'floor'
         }),
     )
@@ -86,7 +95,7 @@ export function parseMap(text: string): GameMap {
     if (!start) throw new Error('Map has no start (@)')
     if (!end) throw new Error('Map has no end (>)')
 
-    return { cols, rows: lines.length, tiles, start, end }
+    return { cols, rows: lines.length, tiles, start, end, enemy }
 }
 
 // Anything outside the map counts as wall.

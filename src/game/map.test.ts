@@ -30,6 +30,17 @@ describe('parseMap', () => {
         expect(map.start).toEqual({ x: 1, y: 1 })
     })
 
+    it('keeps the selected enemy position while treating its tile as floor', () => {
+        const map = parseMap(`
+#####
+#@K>#
+#####
+`)
+
+        expect(map.enemy).toEqual({ x: 2, y: 1 })
+        expect(map.tiles[1][2]).toBe('floor')
+    })
+
     it('rejects a map without an end', () => {
         expect(() => parseMap('###\n#@#\n###')).toThrow()
     })

@@ -12,7 +12,7 @@ if (!canvas) throw new Error('Canvas #game not found')
 
 applyThemeToPage()
 
-const state = createInitialState(parseMap(level1))
+const state = createInitialState(parseMap(level1, 2))
 const ctx = setupCanvas(canvas, state)
 render(ctx, state)
 

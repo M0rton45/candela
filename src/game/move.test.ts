@@ -59,4 +59,15 @@ describe('tryMove', () => {
         expect(moved).toBe(false)
         expect(state.player).toEqual({ x: 5, y: 2 })
     })
+
+    it('does not move the player onto an enemy', () => {
+        const state = createInitialState(parseMap(ROOM))
+        state.player = { x: 2, y: 2 }
+        state.map.enemies = [{ x: 3, y: 2 }]
+
+        const moved = tryMove(state, 1, 0)
+
+        expect(moved).toBe(false)
+        expect(state.player).toEqual({ x: 2, y: 2 })
+    })
 })

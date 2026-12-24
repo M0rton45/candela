@@ -70,4 +70,29 @@ describe('tryMove', () => {
         expect(moved).toBe(false)
         expect(state.player).toEqual({ x: 2, y: 2 })
     })
+
+    it('requires collecting the key before winning at the exit', () => {
+        const map = parseMap('#####\n#@F>#\n#####', 0)
+        const state = createInitialState(map)
+
+        expect(state.hasKey).toBe(false)
+
+        // Move onto key
+        expect(tryMove(state, 1, 0)).toBe(true)
+        expect(state.hasKey).toBe(true)
+        expect(state.won).toBe(false)
+
+        // Move onto exit
+        expect(tryMove(state, 1, 0)).toBe(true)
+        expect(state.won).toBe(true)
+    })
+
+    it('blocks movement onto the exit without the key', () => {
+        const map = parseMap('#####\n#F@>#\n#####', 0)
+        const state = createInitialState(map)
+
+        expect(tryMove(state, 1, 0)).toBe(false)
+        expect(state.player).toEqual({ x: 2, y: 1 })
+        expect(state.won).toBe(false)
+    })
 })

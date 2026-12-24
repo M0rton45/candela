@@ -10,7 +10,13 @@ export function tryMove(state: GameState, dx: number, dy: number): boolean {
     const y = state.player.y + dy
     if (isWall(state.map, x, y)) return false
     if (state.map.enemies.some((enemy) => enemy.x === x && enemy.y === y)) return false
+    if (x === state.map.end.x && y === state.map.end.y && !state.hasKey) return false
     state.player = { x, y }
-    if (x === state.map.end.x && y === state.map.end.y) state.won = true
+    if (!state.hasKey && state.map.key && x === state.map.key.x && y === state.map.key.y) {
+        state.hasKey = true
+    }
+    if (x === state.map.end.x && y === state.map.end.y && state.hasKey) {
+        state.won = true
+    }
     return true
 }

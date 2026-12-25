@@ -16,36 +16,29 @@ const state = createInitialState(parseMap(level1, 2))
 const ctx = setupCanvas(canvas, state)
 render(ctx, state)
 
-window.addEventListener('keydown', (event) => {
-    let acted = false
+type Action = 'up' | 'down' | 'left' | 'right' | 'wait'
 
+function handleAction(action: Action): void {
     if (state.won) return
 
-    switch (event.code) {
-        case 'ArrowUp':
-        case 'KeyW':
+    let acted = false
+    switch (action) {
+        case 'up':
             acted = tryMove(state, 0, -1)
             break
-        case 'ArrowDown':
-        case 'KeyS':
+        case 'down':
             acted = tryMove(state, 0, +1)
             break
-        case 'ArrowLeft':
-        case 'KeyA':
+        case 'left':
             acted = tryMove(state, -1, 0)
             break
-        case 'ArrowRight':
-        case 'KeyD':
+        case 'right':
             acted = tryMove(state, +1, 0)
             break
-        case 'Space':
+        case 'wait':
             acted = true // waiting is always a valid action
             break
-        default:
-            return // not a game key: let the browser handle it
     }
-
-    event.preventDefault()
 
     if (acted) {
         endTurn(state)
@@ -53,4 +46,31 @@ window.addEventListener('keydown', (event) => {
     }
 
     render(ctx, state)
+}
+
+const KEY_TO_ACTION: Record<string, Action> = {
+    ArrowUp: 'up',
+    KeyW: 'up',
+    ArrowDown: 'down',
+    KeyS: 'down',
+    ArrowLeft: 'left',
+    KeyA: 'left',
+    ArrowRight: 'right',
+    KeyD: 'right',
+    Space: 'wait',
+}
+
+window.addEventListener('keydown', (event) => {
+    const action = KEY_TO_ACTION[event.code]
+    if (!action) return // not a game key: let the browser handle it
+
+    event.preventDefault()
+    handleAction(action)
+})
+
+document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const action = button.dataset.action as Action | undefined
+        if (action) handleAction(action)
+    })
 })

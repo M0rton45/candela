@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add an exit tile that ends the game when reached
 
+## [0.2.0] - 2026-12-15
+
+_Win game condition_
+
+### Added
+
+- Add win game condition and random spawn end postition (v0.2.0)
+
+### Fixed
+
+- **map**
+  - Pick random exit from w walls instead of fixed rows
+
 ## [0.1.0] - 2026-10-21
 
 _Movement: movement, walls, turns, first level_

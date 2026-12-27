@@ -14,37 +14,37 @@ export type GameMap = {
 }
 
 // Turns a level drawn as text into a grid of tiles.
-export function parseMap(text: string, enemyCount = 1): GameMap {
+export function parseMap(
+    text: string,
+    enemyCountOrRandom: number | (() => number) = 1,
+    random: () => number = Math.random,
+): GameMap {
+    const enemyCount = typeof enemyCountOrRandom === 'function' ? 1 : enemyCountOrRandom
+    if (typeof enemyCountOrRandom === 'function') random = enemyCountOrRandom
     if (!Number.isInteger(enemyCount) || enemyCount < 0) {
         throw new RangeError('Enemy count must be a non-negative integer')
     }
 
     const lines = text.trim().split('\n')
     const cols = lines[0].length
-    let countOfW = 0
     const spawnPositions: Position[] = []
     const spawnKey: Position[] = []
 
     for (let y = 1; y < lines.length - 1; y++) {
         for (let x = 0; x < lines[y].length; x++) {
-            if (lines[y][x] === 'w') countOfW++
             if (lines[y][x] === 's') spawnPositions.push({ x, y })
             if (lines[y][x] === 'F') spawnKey.push({ x, y })
         }
     }
 
-    const endRow = Math.floor(Math.random() * countOfW) + 1
-
-    lines[endRow] = lines[endRow].replace('w', '>')
-
     for (let i = spawnPositions.length - 1; i > 0; i--) {
-        const swapIndex = Math.floor(Math.random() * (i + 1))
+        const swapIndex = Math.floor(random() * (i + 1))
         const position = spawnPositions[i]
         spawnPositions[i] = spawnPositions[swapIndex]
         spawnPositions[swapIndex] = position
     }
     for (let i = spawnKey.length - 1; i > 0; i--) {
-        const swapIndex = Math.floor(Math.random() * (i + 1))
+        const swapIndex = Math.floor(random() * (i + 1))
         const position = spawnKey[i]
         spawnKey[i] = spawnKey[swapIndex]
         spawnKey[swapIndex] = position
@@ -67,6 +67,7 @@ export function parseMap(text: string, enemyCount = 1): GameMap {
     let start: Position | undefined
     let end: Position | undefined
     const enemies: Position[] = []
+    const exitCandidates: Position[] = []
 
     const tiles = lines.map((line, y) =>
         [...line].map((char, x): Tile => {
@@ -84,9 +85,18 @@ export function parseMap(text: string, enemyCount = 1): GameMap {
                 enemies.push({ x, y })
                 return 'floor'
             }
-            return char === '#' || char === 'w' ? 'wall' : 'floor'
+            if (char === 'w') {
+                exitCandidates.push({ x, y })
+                return 'wall'
+            }
+            return char === '#' ? 'wall' : 'floor'
         }),
     )
+
+    if (!end && exitCandidates.length > 0) {
+        end = exitCandidates[Math.floor(random() * exitCandidates.length)]
+        tiles[end.y][end.x] = 'floor'
+    }
 
     if (!start) throw new Error('Map has no start (@)')
     if (!end) throw new Error('Map has no end (>)')
@@ -99,4 +109,20 @@ export function isWall(map: GameMap, x: number, y: number): boolean {
     const row = map.tiles[y]
     if (row === undefined) return true
     return row[x] !== 'floor'
+}
+
+// Swaps x and y axes so a landscape map becomes portrait.
+export function transposeMap(map: GameMap): GameMap {
+    const tiles: Tile[][] = Array.from({ length: map.cols }, (_, y) =>
+        Array.from({ length: map.rows }, (_, x) => map.tiles[x][y]),
+    )
+    return {
+        cols: map.rows,
+        rows: map.cols,
+        tiles,
+        start: { x: map.start.y, y: map.start.x },
+        end: { x: map.end.y, y: map.end.x },
+        enemies: map.enemies.map((e) => ({ x: e.y, y: e.x })),
+        key: map.key ? { x: map.key.y, y: map.key.x } : undefined,
+    }
 }

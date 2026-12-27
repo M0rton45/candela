@@ -2,8 +2,7 @@ import './style.css'
 import { createInitialState } from './game/state'
 import { setupCanvas, render } from './render/render'
 import { applyThemeToPage } from './render/theme'
-import { tryMove } from './game/move'
-import { endTurn } from './game/turn'
+import { performAction, type Action } from './game/action'
 import { parseMap } from './game/map'
 import level1 from './levels/level-1.txt?raw'
 
@@ -16,41 +15,28 @@ const state = createInitialState(parseMap(level1))
 const ctx = setupCanvas(canvas, state)
 render(ctx, state)
 
+const KEY_ACTIONS: Record<string, Action | undefined> = {
+    ArrowUp: 'up',
+    KeyW: 'up',
+    ArrowDown: 'down',
+    KeyS: 'down',
+    ArrowLeft: 'left',
+    KeyA: 'left',
+    ArrowRight: 'right',
+    KeyD: 'right',
+    Space: 'wait',
+}
+
+// The single entry point for player input: keys now, buttons next.
+function handleAction(action: Action): void {
+    if (performAction(state, action)) console.log('turn', state.turn)
+    render(ctx, state)
+}
+
 window.addEventListener('keydown', (event) => {
-    let acted = false
-
-    if (state.won) return
-
-    switch (event.code) {
-        case 'ArrowUp':
-        case 'KeyW':
-            acted = tryMove(state, 0, -1)
-            break
-        case 'ArrowDown':
-        case 'KeyS':
-            acted = tryMove(state, 0, +1)
-            break
-        case 'ArrowLeft':
-        case 'KeyA':
-            acted = tryMove(state, -1, 0)
-            break
-        case 'ArrowRight':
-        case 'KeyD':
-            acted = tryMove(state, +1, 0)
-            break
-        case 'Space':
-            acted = true // waiting is always a valid action
-            break
-        default:
-            return // not a game key: let the browser handle it
-    }
+    const action = KEY_ACTIONS[event.code]
+    if (!action) return // not a game key: let the browser handle it
 
     event.preventDefault()
-
-    if (acted) {
-        endTurn(state)
-        console.log('turn', state.turn)
-    }
-
-    render(ctx, state)
+    handleAction(action)
 })

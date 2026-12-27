@@ -6,7 +6,18 @@
   <title>Dolor</title>
 </head>
 <body>
-<canvas id="game"></canvas>
+<main class="game-shell">
+  <canvas id="game"></canvas>
+  <div class="controls" aria-label="Game controls">
+    <div class="dpad">
+      <button type="button" class="control-btn dpad-up" data-action="up" aria-label="Move up">▲</button>
+      <button type="button" class="control-btn dpad-left" data-action="left" aria-label="Move left">◀</button>
+      <button type="button" class="control-btn dpad-down" data-action="down" aria-label="Move down">▼</button>
+      <button type="button" class="control-btn dpad-right" data-action="right" aria-label="Move right">▶</button>
+    </div>
+    <button type="button" class="control-btn wait-btn" data-action="wait" aria-label="Wait one turn (Space)">Pass</button>
+  </div>
+</main>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
